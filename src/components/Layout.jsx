@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import logoJagaKita from '../assets/jaga-kita.png'
 
 // Ikon garis sederhana (sama dengan yang dipakai di Figma). Warna mengikuti `currentColor`.
 const jalur = {
@@ -64,10 +65,8 @@ const warnaMenu = ({ isActive }) => (isActive ? 'text-[#3d3d3d] font-semibold' :
 function Sidebar() {
   return (
     <aside className="hidden md:flex flex-col w-60 shrink-0 bg-white min-h-screen sticky top-0 px-5 py-8 gap-6 shadow-kartu">
-      <div className="text-[34px] leading-8 font-bold px-2">
-        <span className="text-biru">Jaga</span>
-        <br />
-        <span className="text-pink">Kita</span>
+      <div className="flex justify-center px-2">
+        <img src={logoJagaKita} alt="Jaga Kita" className="block w-28 h-auto" />
       </div>
       <nav className="flex flex-col gap-2">
         {menuDesktop.map((m) => (
