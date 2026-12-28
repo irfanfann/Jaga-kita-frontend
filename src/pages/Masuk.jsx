@@ -1,23 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthLayout from '../components/AuthLayout.jsx'
-import { Button, Chip, Field } from '../components/ui.jsx'
+
+function Primary({ hijau = false, children, ...props }) {
+  return <button className={`auth-primary ${hijau ? 'auth-green' : ''}`} {...props}>{children}</button>
+}
+
+function Input({ label, ...props }) {
+  return <label className="auth-field"><span>{label}</span><input {...props}/></label>
+}
 
 export function Welcome() {
   return (
     <AuthLayout kembali={false}>
-      <div className="text-[56px] leading-[52px] font-bold">
-        <span className="text-biru">Jaga</span>
-        <br />
-        <span className="text-pink">Kita</span>
-      </div>
-      <h1 className="text-2xl md:text-[34px] font-semibold leading-tight mt-4">Selamat Datang di JagaKita</h1>
-      <p className="text-sm md:text-base text-teks-redup">
-        Pantau kesehatan seluruh keluarga, dari ibu hamil hingga anak, dalam satu aplikasi yang mudah.
-      </p>
-      <Link to="/verifikasi">
-        <Button warna="pink" type="button">Daftar Akun</Button>
-      </Link>
+      <h1>Selamat Datang di<br/>JagaKita</h1>
+      <p className="auth-sub">Pantau kesehatan seluruh keluarga, dari ibu hamil hingga anak, dalam satu aplikasi yang mudah.</p>
+      <Link className="auth-primary" to="/verifikasi">Daftar Akun</Link>
     </AuthLayout>
   )
 }
@@ -25,35 +23,50 @@ export function Welcome() {
 export function Verifikasi() {
   const navigate = useNavigate()
   const [hp, setHp] = useState('')
-  const [kode, setKode] = useState('')
+  const [kode, setKode] = useState(Array(5).fill(''))
   const [detik, setDetik] = useState(30)
-
+  const inputs = useRef([])
   useEffect(() => {
-    if (detik === 0) return
-    const t = setTimeout(() => setDetik((d) => d - 1), 1000)
-    return () => clearTimeout(t)
+    if (!detik) return
+    const timer = setTimeout(() => setDetik(d => d - 1), 1000)
+    return () => clearTimeout(timer)
   }, [detik])
-
+  function isi(index, value) {
+    const digits = value.replace(/\D/g, '').slice(0, 5 - index)
+    setKode(old => {
+      const next = [...old]
+      if (!digits) next[index] = ''
+      else [...digits].forEach((d, offset) => { next[index + offset] = d })
+      return next
+    })
+    if (digits) inputs.current[Math.min(index + digits.length, 4)]?.focus()
+  }
   return (
     <AuthLayout judul="Selamat Datang" sub="Masukkan nomor HP dan kode OTP yang kami kirimkan.">
-      <form
-        className="grid gap-4"
-        onSubmit={(e) => {
-          e.preventDefault()
-          // TODO: verifikasi OTP ke backend.
-          navigate('/jumlah-anggota')
-        }}
-      >
-        <Field label="Nomor HP" type="tel" placeholder="+62 8xx xxxx xxxx" value={hp} onChange={(e) => setHp(e.target.value)} required />
-        <Field label="Kode OTP" inputMode="numeric" maxLength={6} placeholder="6 digit" value={kode} onChange={(e) => setKode(e.target.value)} required />
-        <button
-          type="button"
-          onClick={() => setDetik(30)}
-          className="text-[13px] text-teks-redup text-left cursor-pointer"
-        >
-          Kirim ulang kode OTP {detik > 0 ? `0:${String(detik).padStart(2, '0')}` : '(tekan di sini)'}
+      <form className="auth-form" onSubmit={e => {
+        e.preventDefault()
+        if (kode.every(Boolean)) navigate('/jumlah-anggota')
+        else inputs.current[kode.findIndex(d => !d)]?.focus()
+      }}>
+        <Input label="Nomor HP" type="tel" placeholder="+626896969690" value={hp} onChange={e => setHp(e.target.value)} required/>
+        <div className="auth-field">
+          <span>Kode OTP</span>
+          <div className="auth-otp">
+            {kode.map((digit, i) => <input key={i} ref={el => { inputs.current[i] = el }}
+              aria-label={`Kode OTP digit ${i + 1}`} inputMode="numeric" value={digit}
+              onChange={e => isi(i, e.target.value)}
+              onPaste={e => { e.preventDefault(); isi(i, e.clipboardData.getData('text')) }}
+              onKeyDown={e => {
+                if (e.key === 'Backspace' && !digit && i > 0) inputs.current[i - 1]?.focus()
+                if (e.key === 'ArrowLeft' && i > 0) inputs.current[i - 1]?.focus()
+                if (e.key === 'ArrowRight' && i < 4) inputs.current[i + 1]?.focus()
+              }}/>)}
+          </div>
+        </div>
+        <button className="auth-resend" type="button" disabled={detik > 0} onClick={() => { setKode(Array(5).fill('')); setDetik(30) }}>
+          Kirim ulang kode OTP {detik > 0 && `0:${String(detik).padStart(2, '0')}`}
         </button>
-        <Button warna="biru" type="submit">Verifikasi</Button>
+        <Primary hijau type="submit">Verifikasi</Primary>
       </form>
     </AuthLayout>
   )
@@ -61,70 +74,58 @@ export function Verifikasi() {
 
 export function JumlahAnggota() {
   const [jumlah, setJumlah] = useState(5)
-  const tombol = 'w-12 h-12 rounded-full bg-white shadow-kartu text-xl font-semibold cursor-pointer'
   return (
-    <AuthLayout
-      judul="Berapa anggota keluarga yang tinggal bersama kamu?"
-      sub="Kami akan menyesuaikan pemantauan kesehatan sesuai jumlah anggota."
-    >
-      <div className="flex items-center justify-center gap-8 py-6">
-        <button className={tombol} aria-label="Kurangi" onClick={() => setJumlah((j) => Math.max(1, j - 1))}>−</button>
-        <span className="text-[56px] font-semibold w-20 text-center">{jumlah}</span>
-        <button className={tombol} aria-label="Tambah" onClick={() => setJumlah((j) => Math.min(15, j + 1))}>+</button>
+    <AuthLayout tampilan="rumah" judul="Berapa anggota keluarga yang tinggal bersama kamu?" sub="Kami akan menyesuaikan pemantauan kesehatan sesuai jumlah anggota.">
+      <div className="flex items-center justify-center gap-6 py-2">
+        <button type="button" className="auth-counter" aria-label="Kurangi" onClick={() => setJumlah(n => Math.max(1, n - 1))}>−</button>
+        <span className="text-2xl font-semibold">{jumlah}</span>
+        <button type="button" className="auth-counter" aria-label="Tambah" onClick={() => setJumlah(n => Math.min(15, n + 1))}>+</button>
       </div>
-      <Link to="/pilih-anggota">
-        <Button warna="biru" type="button">Lanjut</Button>
-      </Link>
+      <Link className="auth-primary" to="/pilih-anggota">Lanjut</Link>
     </AuthLayout>
   )
 }
 
 export function PilihAnggota() {
   const navigate = useNavigate()
-  const [daftar, setDaftar] = useState([
-    { nama: 'Ayah', umur: '40 Tahun' },
-    { nama: 'Ibu', umur: '38 Tahun' },
-    { nama: 'Anak', umur: '8 Tahun' },
-  ])
+  const [daftar, setDaftar] = useState([{ nama: 'Ayah', umur: '40 Tahun' }, { nama: 'Ibu', umur: '38 Tahun' }, { nama: 'Anak', umur: '8 Tahun' }])
   const [buka, setBuka] = useState(false)
-  const [baru, setBaru] = useState({ nama: '', umur: '' })
-
-  const tambah = () => {
-    if (!baru.nama.trim()) return
-    setDaftar([...daftar, { nama: baru.nama, umur: baru.umur ? `${baru.umur} Tahun` : '' }])
-    setBaru({ nama: '', umur: '' })
-    setBuka(false)
-  }
-
+  const [nama, setNama] = useState('')
+  const [hubungan, setHubungan] = useState('Anak')
+  const [berat, setBerat] = useState('')
+  const [tinggi, setTinggi] = useState('')
+  const [golongan, setGolongan] = useState('')
+  if (buka) return (
+    <AuthLayout tampilan="tambah" judul="Tambah Anggota">
+      <form className="auth-form" onSubmit={e => {
+        e.preventDefault()
+        setDaftar(old => [...old, { nama, umur: hubungan }])
+        setNama(''); setHubungan('Anak'); setBerat(''); setTinggi(''); setGolongan(''); setBuka(false)
+      }}>
+        <div className="auth-group"><strong>Data Anggota</strong>
+          <Input label="Nama lengkap" value={nama} onChange={e => setNama(e.target.value)} required/>
+          <label className="auth-field">Hubungan<select value={hubungan} onChange={e => setHubungan(e.target.value)}>{['Anak','Ayah','Ibu','Lainnya'].map(v => <option key={v}>{v}</option>)}</select></label>
+          <Input label="Tanggal lahir" type="date"/>
+          <label className="auth-field">Jenis kelamin<select defaultValue=""><option value="">Pilih</option><option>Perempuan</option><option>Laki-laki</option></select></label>
+        </div>
+        <div className="auth-group"><strong>Data Kesehatan</strong>
+          <Input label="Berat badan (kg)" type="number" min="0" step="any" value={berat} onChange={e => setBerat(e.target.value)}/>
+          <Input label="Tinggi badan (cm)" type="number" min="0" step="any" value={tinggi} onChange={e => setTinggi(e.target.value)}/>
+          <label className="auth-field">Golongan darah<select value={golongan} onChange={e => setGolongan(e.target.value)}><option value="">Pilih</option>{['A','B','AB','O'].map(v => <option key={v}>{v}</option>)}</select></label>
+        </div>
+        <Primary type="submit">Simpan Anggota</Primary>
+        <button type="button" onClick={() => setBuka(false)}>Kembali ke daftar</button>
+      </form>
+    </AuthLayout>
+  )
   return (
-    <AuthLayout judul="Anggota Keluarga" sub="Tambahkan anggota keluarga yang ingin dipantau kesehatannya">
-      <div className="grid gap-3">
-        {daftar.map((a, i) => (
-          <div key={i} className="bg-white rounded-2xl shadow-kartu px-5 py-3.5 flex items-center gap-4">
-            <span className="w-11 h-11 rounded-full bg-biru/20 grid place-items-center text-lg">👤</span>
-            <div>
-              <p className="text-base font-semibold">{a.nama}</p>
-              <p className="text-sm text-teks-redup">{a.umur}</p>
-            </div>
-          </div>
-        ))}
-
-        {buka ? (
-          <div className="bg-white rounded-2xl shadow-kartu p-4 grid gap-3">
-            <Field label="Nama / hubungan" value={baru.nama} onChange={(e) => setBaru({ ...baru, nama: e.target.value })} />
-            <Field label="Umur" inputMode="numeric" akhiran="tahun" value={baru.umur} onChange={(e) => setBaru({ ...baru, umur: e.target.value })} />
-            <Button warna="pink" type="button" onClick={tambah}>Simpan</Button>
-          </div>
-        ) : (
-          <button
-            onClick={() => setBuka(true)}
-            className="bg-white rounded-2xl border-2 border-dashed border-black/15 py-4 text-sm font-semibold text-teks-redup cursor-pointer"
-          >
-            <span className="text-2xl block leading-6">+</span>Tambahkan
-          </button>
-        )}
-      </div>
-      <Button warna="biru" type="button" onClick={() => navigate('/data-anak')}>Lanjut</Button>
+    <AuthLayout judul="Tambahkan anggota keluarga" sub="Pilih anggota keluarga yang ingin dipantau kesehatannya." kembali={false}>
+      {daftar.map((a, i) => <div className="auth-member" key={i}>
+        <span className="auth-member-avatar" aria-hidden="true">{a.nama === 'Ayah' ? '👨' : a.nama === 'Ibu' ? '👩' : '🧒'}</span>
+        <div className="flex-1"><strong>{a.nama}</strong><br/><small>{a.umur}</small></div><span aria-hidden="true">›</span>
+      </div>)}
+      <button type="button" className="auth-member-add" onClick={() => setBuka(true)}>+ Tambahkan</button>
+      <Primary type="button" onClick={() => navigate('/data-anak')}>Lanjut</Primary>
     </AuthLayout>
   )
 }
@@ -133,30 +134,17 @@ export function DataAnak() {
   const navigate = useNavigate()
   const [kelamin, setKelamin] = useState('Perempuan')
   return (
-    <AuthLayout judul="Data Kesehatan Anak" sub="Lengkapi informasi pertumbuhan anak yuk!">
-      <form
-        className="grid gap-4"
-        onSubmit={(e) => {
-          e.preventDefault()
-          navigate('/data-ibu-hamil')
-        }}
-      >
-        <Field label="Nama Anak" required />
-        <Field label="Tanggal Lahir" type="date" />
-        <div>
-          <span className="block text-xs font-medium text-teks-redup mb-1.5">Jenis Kelamin</span>
-          <div className="flex gap-2">
-            {['Perempuan', 'Laki-laki'].map((k) => (
-              <Chip key={k} aktif={kelamin === k} warna="bg-pink" onClick={() => setKelamin(k)}>{k}</Chip>
-            ))}
-          </div>
+    <AuthLayout tampilan="anak" kelamin={kelamin} judul="Data Kesehatan Anak" sub="Lengkapi informasi pertumbuhan anak yuk!">
+      <form className="auth-form" onSubmit={e => { e.preventDefault(); navigate('/data-ibu-hamil') }}>
+        <Input label="Tanggal Lahir" type="date"/>
+        <div className="auth-mobile-gender">
+          <span>Jenis Kelamin</span>
+          <div>{['Perempuan', 'Laki-laki'].map(v => <button key={v} type="button" aria-pressed={kelamin === v} onClick={() => setKelamin(v)}>{v}</button>)}</div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Tinggi Badan" inputMode="decimal" akhiran="cm" />
-          <Field label="Berat Badan" inputMode="decimal" akhiran="kg" />
-        </div>
-        <Field label="Tanggal Pemeriksaan" type="date" />
-        <Button warna="biru" type="submit">Lanjut</Button>
+        <Input label="Tinggi Badan (cm)" type="number" min="0" step="any" placeholder="0"/>
+        <Input label="Berat Badan (kg)" type="number" min="0" step="any" placeholder="0"/>
+        <Input label="Tanggal Pemeriksaan" type="date"/>
+        <Primary hijau type="submit">Lanjut</Primary>
       </form>
     </AuthLayout>
   )
@@ -165,23 +153,15 @@ export function DataAnak() {
 export function DataIbuHamil() {
   const navigate = useNavigate()
   return (
-    <AuthLayout judul="Data Kesehatan Ibu Hamil" sub="Lengkapi informasi kehamilan untuk pemantauan">
-      <form
-        className="grid gap-4"
-        onSubmit={(e) => {
-          e.preventDefault()
-          navigate('/selesai')
-        }}
-      >
-        <Field label="Nama Ibu" required />
-        <Field label="Tanggal Lahir" type="date" />
-        <Field label="Usia Kehamilan" inputMode="numeric" akhiran="minggu" />
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Tinggi Badan" inputMode="decimal" akhiran="cm" />
-          <Field label="Berat Badan" inputMode="decimal" akhiran="kg" />
-        </div>
-        <Field label="Tanggal Pemeriksaan" type="date" />
-        <Button warna="biru" type="submit">Lanjut</Button>
+    <AuthLayout tampilan="ibu" judul="Data Kesehatan Ibu Hamil" sub="Lengkapi informasi kehamilan untuk pemantauan">
+      <form className="auth-form" onSubmit={e => { e.preventDefault(); navigate('/selesai') }}>
+        <Input label="Nama Ibu" placeholder="Nama lengkap" required/>
+        <Input label="Tanggal Lahir" type="date"/>
+        <Input label="Usia Kehamilan" type="number" min="0" placeholder="Minggu"/>
+        <Input label="Tinggi Badan (cm)" type="number" min="0" step="any" placeholder="0"/>
+        <Input label="Berat Badan (kg)" type="number" min="0" step="any" placeholder="0"/>
+        <Input label="Tanggal Pemeriksaan" type="date"/>
+        <Primary hijau type="submit">Lanjut</Primary>
       </form>
     </AuthLayout>
   )
@@ -189,15 +169,10 @@ export function DataIbuHamil() {
 
 export function Selesai() {
   return (
-    <AuthLayout kembali={false}>
-      <div className="text-center grid gap-3 justify-items-center">
-        <span className="w-24 h-24 rounded-full bg-hijau text-white grid place-items-center text-5xl">✓</span>
-        <h1 className="text-[32px] font-bold mt-2">Selamat!</h1>
-        <p className="text-base text-teks-redup">Data keluarga sudah berhasil disimpan. Yuk mulai pantau kesehatan keluarga kamu.</p>
-      </div>
-      <Link to="/">
-        <Button warna="hijau" type="button">Lanjut ke Beranda</Button>
-      </Link>
+    <AuthLayout tampilan="selesai" kembali={false}>
+      <h1>Selamat!</h1>
+      <p className="auth-sub">Data keluarga sudah berhasil disimpan. Yuk mulai pantau kesehatan keluarga kamu.</p>
+      <Link className="auth-primary" to="/">Lanjut ke Beranda</Link>
     </AuthLayout>
   )
 }

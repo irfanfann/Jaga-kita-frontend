@@ -1,5 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom'
-import logoJagaKita from '../assets/jaga-kita.png'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import logoJagaKita from '../assets/jaga-kita.svg'
+import './NavigationGlass.css'
 
 // Ikon garis sederhana (sama dengan yang dipakai di Figma). Warna mengikuti `currentColor`.
 const jalur = {
@@ -59,26 +60,26 @@ const menuDesktop = [
   { ke: '/profil', label: 'Profil', ikon: 'profil' },
 ]
 
-// Aktif = abu-abu tua, tidak aktif = abu-abu muda (semua ikon abu-abu, sesuai desain).
-const warnaMenu = ({ isActive }) => (isActive ? 'text-[#3d3d3d] font-semibold' : 'text-ikon-mati font-medium')
+function menuAktif(menu, pathname) {
+  return menu.findIndex(({ ke }) => ke === '/' ? pathname === '/' : pathname === ke || pathname.startsWith(`${ke}/`))
+}
 
 function Sidebar() {
+  const { pathname } = useLocation()
+  const aktif = menuAktif(menuDesktop, pathname)
   return (
-    <aside className="hidden md:flex flex-col w-60 shrink-0 bg-white min-h-screen sticky top-0 px-5 py-8 gap-6 shadow-kartu">
+    <aside className="glass-sidebar hidden lg:flex flex-col w-60 shrink-0 min-h-screen sticky top-0 px-5 py-8 gap-6">
       <div className="flex justify-center px-2">
         <img src={logoJagaKita} alt="Jaga Kita" className="block w-28 h-auto" />
       </div>
-      <nav className="flex flex-col gap-2">
+      <nav className="glass-menu" aria-label="Navigasi utama" style={{ '--active-index': Math.max(aktif, 0) }}>
+        <span className="glass-indicator" data-visible={aktif >= 0} aria-hidden="true" />
         {menuDesktop.map((m) => (
           <NavLink
             key={m.ke}
             to={m.ke}
             end={m.ke === '/'}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-full px-4 py-3 text-sm ${warnaMenu({ isActive })} ${
-                isActive ? 'bg-[#ececec]' : 'hover:bg-latar'
-              }`
-            }
+            className={({ isActive }) => `glass-link glass-desktop-link ${isActive ? 'is-active' : ''}`}
           >
             <Ikon nama={m.ikon} />
             {m.label}
@@ -90,30 +91,33 @@ function Sidebar() {
 }
 
 function BottomNav() {
+  const { pathname } = useLocation()
+  const aktif = menuAktif(menuMobile, pathname)
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white h-[76px] flex justify-around items-center px-3 shadow-[0_-2px_10px_rgb(0_0_0/0.06)]">
+    <nav className="glass-bottom-nav lg:hidden" aria-label="Navigasi bawah">
+      <div className="glass-mobile-links" style={{ '--active-index': Math.max(aktif, 0) }}>
+      <span className="glass-indicator" data-visible={aktif >= 0} aria-hidden="true" />
       {menuMobile.map((m) => (
         <NavLink
           key={m.ke}
           to={m.ke}
           end={m.ke === '/'}
-          className={({ isActive }) =>
-            `flex flex-col items-center gap-1 w-[70px] text-[11px] ${warnaMenu({ isActive })}`
-          }
+          className={({ isActive }) => `glass-link glass-mobile-link ${isActive ? 'is-active' : ''}`}
         >
           <Ikon nama={m.ikon} />
           {m.label}
         </NavLink>
       ))}
+      </div>
     </nav>
   )
 }
 
 export default function Layout() {
   return (
-    <div className="md:flex min-h-screen">
+    <div className="lg:flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 min-w-0 pb-28 md:pb-12 md:px-12 md:pt-12">
+      <main className="flex-1 min-w-0 pb-[calc(112px+env(safe-area-inset-bottom))] lg:pb-12 lg:px-12 lg:pt-12">
         <div className="max-w-[1100px] mx-auto md:mx-0">
           <Outlet />
         </div>
