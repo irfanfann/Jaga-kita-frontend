@@ -1,103 +1,55 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Baris, Card, Chip, JudulHalaman, KotakIkon } from '../components/ui.jsx'
+import { Card, Chip, JudulHalaman } from '../components/ui.jsx'
+import { useKeluarga } from '../lib/keluargaStore.js'
 
-const bulan = ['Jan', 'Feb', 'Mar', 'Jul', 'Sep']
-
-// Data contoh. Ganti dengan data dari backend.
-const orang = {
-  Anak: {
-    nama: 'Akila', ket: '8 tahun', ikon: '🧒', warna: 'bg-hijau',
-    seri: {
-      Berat: { satuan: 'kg', nilai: [24, 25.5, 27, 28.5, 30], warna: '#7fa1dd' },
-      Tinggi: { satuan: 'cm', nilai: [112, 114, 116, 118, 120], warna: '#e093c8' },
-    },
-    terbaru: { judul: '14 Des 2026', ket: 'Berat 30 kg · Tinggi 120 cm' },
-  },
-  'Ibu Hamil': {
-    nama: 'Bunda', ket: 'Hamil 24 minggu', ikon: '👩', warna: 'bg-pink',
-    seri: {
-      Berat: { satuan: 'kg', nilai: [52, 54, 56, 58, 60], warna: '#7fa1dd' },
-      Tinggi: { satuan: 'cm', nilai: [160, 160, 160, 160, 160], warna: '#e093c8' },
-    },
-    terbaru: { judul: '14 Des 2026', ket: 'Berat 60 kg · Tinggi 160 cm' },
-  },
-}
-
-// Grafik garis sederhana dari SVG (tanpa library). Kalau butuh grafik lebih lengkap, pakai Recharts.
-function Grafik({ seri }) {
-  const { nilai, warna, satuan } = seri
-  const min = Math.min(...nilai) - 2
-  const max = Math.max(...nilai) + 2
-  const x = (i) => 40 + (i * 260) / (nilai.length - 1)
-  const y = (v) => 150 - ((v - min) / (max - min)) * 120
-  const titik = nilai.map((v, i) => `${x(i)},${y(v)}`).join(' ')
-  const garis = [0, 1, 2, 3].map((i) => min + ((max - min) * i) / 3)
-
-  return (
-    <svg viewBox="0 0 320 190" className="w-full" role="img" aria-label={`Grafik ${satuan} per bulan`}>
-      {garis.map((g) => (
-        <g key={g}>
-          <line x1="40" x2="300" y1={y(g)} y2={y(g)} stroke="#e5e5e5" />
-          <text x="34" y={y(g) + 4} fontSize="10" fill="#6b6b6b" textAnchor="end">{Math.round(g)}</text>
-        </g>
-      ))}
-      <polyline points={titik} fill="none" stroke={warna} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-      {nilai.map((v, i) => (
-        <circle key={i} cx={x(i)} cy={y(v)} r="4.5" fill="#fff" stroke={warna} strokeWidth="2.5" />
-      ))}
-      {bulan.map((b, i) => (
-        <text key={b} x={x(i)} y="178" fontSize="11" fill="#6b6b6b" textAnchor="middle">{b}</text>
-      ))}
-    </svg>
-  )
+function Grafik({ ukuran, metrik }) {
+  const nilai = ukuran.map(u => Number(u[metrik]))
+  if (!nilai.length) return <p>Belum ada pengukuran.</p>
+  const min = Math.min(...nilai) - 1, max = Math.max(...nilai) + 1
+  const titik = nilai.map((v, i) => ({
+    x: nilai.length === 1 ? 170 : 38 + i * 260 / (nilai.length - 1),
+    y: 145 - (v - min) * 120 / (max - min),
+    v,
+  }))
+  return <svg viewBox="0 0 320 175" className="w-full" role="img" aria-label="Grafik pengukuran">
+    {[0, 1, 2, 3].map(i => {
+      const y = 25 + i * 40
+      return <g key={i}><line x1="38" x2="300" y1={y} y2={y} stroke="#ddd"/>
+        <text x="33" y={y + 4} textAnchor="end" fontSize="10" fill="#666">{(max - i * (max - min) / 3).toFixed(1)}</text></g>
+    })}
+    <polyline points={titik.map(p => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#789bdd" strokeWidth="3"/>
+    {titik.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="4" fill="#789bdd"/>
+      <title>{ukuran[i].tanggal}: {p.v}</title></g>)}
+  </svg>
 }
 
 export default function Riwayat() {
-  const [tab, setTab] = useState('Anak')
-  const [metrik, setMetrik] = useState('Berat')
-  const o = orang[tab]
-
-  return (
-    <>
-      <JudulHalaman judul="Riwayat Kesehatan" kembali={false} />
-      <div className="px-6 md:px-0 grid gap-4">
-        <div className="flex gap-2">
-          {Object.keys(orang).map((k) => (
-            <Chip key={k} aktif={tab === k} onClick={() => setTab(k)}>{k}</Chip>
-          ))}
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-[2fr_1fr] md:gap-6 md:items-start">
-          <div className="grid gap-4">
-            <Card className="flex items-center gap-3.5">
-              <KotakIkon ikon={o.ikon} warna={o.warna} ukuran="w-12 h-12 text-2xl rounded-full" />
-              <div>
-                <p className="text-base font-semibold">{o.nama}</p>
-                <p className="text-[13px] text-teks-redup">{o.ket}</p>
-              </div>
-            </Card>
-
-            <Card judul="Grafik Pertumbuhan">
-              <div className="flex gap-2 mb-3">
-                {Object.keys(o.seri).map((m) => (
-                  <Chip key={m} aktif={metrik === m} warna={m === 'Berat' ? 'bg-biru' : 'bg-pink'} onClick={() => setMetrik(m)}>
-                    {m} ({o.seri[m].satuan})
-                  </Chip>
-                ))}
-              </div>
-              <Grafik seri={o.seri[metrik]} />
-            </Card>
-          </div>
-
-          <Card judul="Catatan Terbaru">
-            <Baris judul={o.terbaru.judul} ket={o.terbaru.ket} warna="bg-pink" />
-            <Link to="/riwayat/catatan" className="block text-center text-sm font-semibold text-biru pt-3">
-              Lihat Semua
-            </Link>
+  const keluarga = useKeluarga()
+  const [id, setId] = useState('')
+  const [metrik, setMetrik] = useState('berat')
+  const a = keluarga.find(x => x.id === id) || keluarga[0]
+  const ukuran = [...(a?.ukuran || [])].sort((x, y) => x.tanggal.localeCompare(y.tanggal))
+  return <>
+    <JudulHalaman judul="Riwayat Kesehatan" kembali={false}/>
+    <div className="px-6 md:px-0 grid gap-4">
+      {!a ? <Card judul="Belum ada data"><Link to="/anggota/tambah">Tambah anggota keluarga</Link></Card> : <>
+        <div className="flex flex-wrap gap-2">{keluarga.map(x =>
+          <Chip key={x.id} aktif={a.id === x.id} onClick={() => setId(x.id)}>{x.nama}</Chip>)}</div>
+        <div className="grid gap-4 md:grid-cols-[2fr_1fr] md:items-start">
+          <Card judul={`Grafik ${a.nama}`}>
+            <div className="flex gap-2 mb-3">
+              <Chip aktif={metrik === 'berat'} onClick={() => setMetrik('berat')}>Berat (kg)</Chip>
+              <Chip aktif={metrik === 'tinggi'} onClick={() => setMetrik('tinggi')}>Tinggi (cm)</Chip>
+            </div>
+            <Grafik ukuran={ukuran} metrik={metrik}/>
+          </Card>
+          <Card judul="Catatan pengukuran">
+            {[...ukuran].reverse().map((u, i) => <p className="py-2" key={i}>{u.tanggal} · {u.berat} kg · {u.tinggi} cm</p>)}
+            <Link className="text-biru" to={`/anggota/${a.id}`}>Detail anggota</Link>
           </Card>
         </div>
-      </div>
-    </>
-  )
+      </>}
+    </div>
+  </>
 }

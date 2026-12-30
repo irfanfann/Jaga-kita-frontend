@@ -24,12 +24,13 @@ function BarisMenu({ ke, ikon, warna, judul, sub }) {
 
 export default function Profil() {
   const anggota = useKeluarga()
+  const ibu = anggota.find(a => a.peran === 'Ibu hamil') || anggota.find(a => a.peran === 'Ibu')
   return (
     <>
       <h1 className="hidden md:block text-[32px] font-semibold mb-5">Profil</h1>
       <BannerHijau
         kecil="Profil Saya"
-        besar="Bunda"
+        besar={ibu?.nama || 'Keluarga'}
         sub="Kelola akun dan data keluarga"
         kanan={<span className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-white grid place-items-center text-3xl">👩</span>}
       />
