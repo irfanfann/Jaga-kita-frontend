@@ -1,0 +1,59 @@
+.account-welcome {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f7f6f5;
+  color: #30483e;
+}
+.account-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: #f4e1ed;
+}
+.account-visual img { width: min(46%, 290px); position: relative; z-index: 1; }
+.account-circle { position: absolute; border-radius: 50%; aspect-ratio: 1; }
+.account-circle.pink { width: 60%; top: -25%; left: -22%; background: #dc89bf; }
+.account-circle.blue { width: 17%; top: 5%; left: 68%; background: #7fa1dd; }
+.account-circle.small { width: 8%; top: 17%; left: 60%; background: #dc89bf; }
+.account-circle.low { width: 12%; bottom: 7%; left: 8%; background: #7fa1dd; }
+.account-circle.green { width: 70%; bottom: -31%; left: 27%; background: #94c46e; }
+.account-main { display: grid; place-items: center; padding: 32px; }
+.account-card {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 460px);
+  padding: clamp(24px, 3vw, 42px);
+  border: 1px solid #e4dbe2;
+  border-radius: 28px;
+  background: white;
+  box-shadow: 0 14px 38px #58354c12;
+}
+.account-card h1 { margin: 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.2; }
+.account-card p { margin: 0; line-height: 1.55; color: #56665f; }
+.account-card .account-label { font-size: 12px; font-weight: 700; letter-spacing: .15em; color: #a54678; }
+.account-primary, .account-secondary {
+  display: block;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 600;
+}
+.account-primary { background: #94c46e; color: #263b20; }
+.account-secondary { border: 1px solid #dc89bf; color: #93436f; background: #fff5fa; }
+.account-field { display: grid; gap: 8px; font-weight: 600; }
+.account-field input { border: 1px solid #ded3dc; border-radius: 999px; padding: 13px 18px; background: #faf7f9; }
+.account-card .account-note { font-size: 13px; }
+.account-back { color: #52665d; font-size: 14px; }
+.account-card :focus-visible { outline: 3px solid #587cb9; outline-offset: 3px; }
+@media (max-width: 767px) {
+  .account-welcome { grid-template-columns: 1fr; grid-template-rows: minmax(180px, 35svh) 1fr; }
+  .account-visual img { width: min(36%, 155px); }
+  .account-circle.pink { top: -55%; }
+  .account-circle.green { bottom: -65%; }
+  .account-main { align-items: start; padding: 24px 18px max(24px, env(safe-area-inset-bottom)); }
+}

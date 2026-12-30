@@ -259,3 +259,27 @@
     border: 0;
   }
 }
+
+/* Navigasi visual pilihan akun pada halaman verifikasi */
+.auth-page-verifikasi .account-options {
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  padding-top: 16px; border-top: 1px solid #e7dce4;
+}
+.auth-page-verifikasi .account-options a {
+  padding: 9px 14px; border-radius: 999px; font-size: 14px;
+  font-weight: 600; color: #93436f; background: #fff1f8;
+  border: 1px solid #e6c7da; text-decoration: none;
+}
+.auth-page-verifikasi .account-options a:focus-visible {
+  outline: 3px solid #587cb9; outline-offset: 3px;
+}
+
+.auth-page-verifikasi .auth-back { display: none; }
+.auth-page-verifikasi .auth-return-link {
+  position: static; align-self: start; justify-self: start; width: fit-content;
+  color: #52665d; font-size: 14px; font-weight: 400;
+  text-decoration: none; border-radius: 8px; padding: 6px;
+}
+.auth-page-verifikasi .auth-return-link:focus-visible {
+  outline: 3px solid #587cb9; outline-offset: 3px;
+}

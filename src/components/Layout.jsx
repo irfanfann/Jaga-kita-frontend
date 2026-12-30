@@ -43,7 +43,7 @@ function Ikon({ nama }) {
 
 // Menu bawah (mobile): 5 item. Menu samping (desktop): 7 item.
 const menuMobile = [
-  { ke: '/', label: 'Beranda', ikon: 'beranda' },
+  { ke: '/beranda', label: 'Beranda', ikon: 'beranda' },
   { ke: '/scan', label: 'Scan', ikon: 'scan' },
   { ke: '/edukasi', label: 'Edukasi', ikon: 'edukasi' },
   { ke: '/riwayat', label: 'Riwayat', ikon: 'riwayat' },
@@ -51,7 +51,7 @@ const menuMobile = [
 ]
 
 const menuDesktop = [
-  { ke: '/', label: 'Beranda', ikon: 'beranda' },
+  { ke: '/beranda', label: 'Beranda', ikon: 'beranda' },
   { ke: '/scan', label: 'Scan Piring', ikon: 'scan' },
   { ke: '/edukasi', label: 'Edukasi', ikon: 'edukasi' },
   { ke: '/riwayat', label: 'Riwayat', ikon: 'riwayat' },

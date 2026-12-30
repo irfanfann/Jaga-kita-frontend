@@ -239,7 +239,7 @@ export function Selesai() {
     <AuthLayout tampilan="selesai" kembali={false}>
       <h1>Selamat!</h1>
       <p className="auth-sub">Data keluarga sudah berhasil disimpan. Yuk mulai pantau kesehatan keluarga kamu.</p>
-      <Link className="auth-primary" to="/">Lanjut ke Beranda</Link>
+      <Link className="auth-primary" to="/beranda">Lanjut ke Beranda</Link>
     </AuthLayout>
   )
 }

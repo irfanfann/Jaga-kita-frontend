@@ -34,7 +34,7 @@ export default function Pindah() {
           </div>
 
           <Button warna="hijau" type="button">Pindahkan Data</Button>
-          <Link to="/" className="text-center text-sm font-semibold text-hijau">Nanti Dulu</Link>
+          <Link to="/beranda" className="text-center text-sm font-semibold text-hijau">Nanti Dulu</Link>
         </div>
       </div>
     </>
