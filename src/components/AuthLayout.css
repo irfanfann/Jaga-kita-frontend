@@ -200,3 +200,62 @@
   .auth-selesai .auth-content { align-items: center; }
   .auth-selesai .auth-primary { position: absolute; bottom: 5%; left: 9%; width: 82% !important; background: #dc89bf; }
 }
+
+/* Tampilan halaman masuk pada layar lebar */
+@media (min-width: 901px) {
+  .auth-page-verifikasi {
+    background: #f8f7f5;
+    grid-template-columns: 50% 50%;
+  }
+  .auth-page-verifikasi .auth-visual {
+    background: #f3e1ec;
+    overflow: hidden;
+  }
+  .auth-page-verifikasi .auth-circle-pink { background: #dc89bf; }
+  .auth-page-verifikasi .auth-circle-blue,
+  .auth-page-verifikasi .auth-circle-low { background: #7fa1dd; }
+  .auth-page-verifikasi .auth-circle-green { background: #94c46e; }
+  .auth-page-verifikasi .auth-logo {
+    width: min(42%, 285px);
+    filter: none;
+  }
+  .auth-page-verifikasi .auth-main {
+    padding: 48px clamp(28px, 4vw, 76px);
+    background: #f8f7f5;
+  }
+  .auth-page-verifikasi .auth-content {
+    width: 100%;
+    max-width: 470px;
+    padding: clamp(25px, 3vw, 44px);
+    background: #fff;
+    border: 1px solid #e4dbe2;
+    border-radius: 28px;
+    box-shadow: 0 14px 38px #58354c12;
+    gap: 18px;
+  }
+  .auth-page-verifikasi .auth-title {
+    color: #30483e;
+    font-size: clamp(26px, 2.2vw, 36px);
+    line-height: 1.2;
+  }
+  .auth-page-verifikasi .auth-sub { color: #56665f; }
+  .auth-page-verifikasi .auth-field { color: #30483e; gap: 8px; }
+  .auth-page-verifikasi .auth-content input:not([type="checkbox"]) {
+    background: #faf7f9;
+    border: 1px solid #ded3dc;
+    min-height: 46px;
+  }
+  .auth-page-verifikasi .auth-content button.auth-primary {
+    min-height: 46px;
+    background: #94c46e;
+    color: #263b20;
+    box-shadow: 0 3px 8px #47662d28;
+  }
+  .auth-page-verifikasi .auth-content button.auth-primary:hover { background: #86b95f; }
+  .auth-page-verifikasi .auth-content .auth-otp input {
+    background: #7fa1dd;
+    color: #fff;
+    border-radius: 12px;
+    border: 0;
+  }
+}

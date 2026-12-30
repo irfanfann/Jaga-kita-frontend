@@ -32,6 +32,21 @@ export function tambahAnggota(data) {
   return true
 }
 
+// Simpan seluruh hasil pengisian awal sekaligus. ID yang sama diperbarui.
+export function gabungAnggota(daftar) {
+  const berdasarkanId = new Map(anggota.map(a => [a.id, a]))
+  daftar.forEach(a => berdasarkanId.set(a.id, a))
+  const berikutnya = [...berdasarkanId.values()]
+  try {
+    sessionStorage.setItem(KUNCI, JSON.stringify(berikutnya))
+  } catch {
+    return false
+  }
+  anggota = berikutnya
+  pendengar.forEach(fn => fn())
+  return true
+}
+
 export function perbaruiAnggota(id, perubahan) {
   if (!anggota.some(a => a.id === id)) return false
   const berikutnya = anggota.map(a => a.id === id ? { ...a, ...perubahan } : a)

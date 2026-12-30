@@ -130,6 +130,7 @@ export function DetailAnggota() {
       <Card judul={a.nama}>
         <p>{a.peran} · {a.lahir ? `Lahir ${a.lahir}` : 'Tanggal lahir belum diisi'}</p>
         {a.sex && <p>{a.sex === 'boys' ? 'Laki-laki' : 'Perempuan'}</p>}
+        {a.darah && <p>Golongan darah {a.darah}</p>}
         {a.peran === 'Ibu hamil' && <p>Usia kehamilan awal tercatat {a.mingguHamil} minggu</p>}
         <Link className="block mt-4 text-biru font-semibold" to={`/anggota/tambah?edit=${a.id}`}>Edit data anggota</Link>
         <Link className="block mt-4 text-biru font-semibold" to={`/anggota/tambah?ukur=${a.id}`}>+ Tambah pengukuran</Link>
