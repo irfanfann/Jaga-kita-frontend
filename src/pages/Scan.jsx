@@ -316,13 +316,23 @@ export function HasilScan() {
           <div
             className={`rounded-kartu px-5 py-3.5 ${
               result.evaluation.isSuitable ? 'bg-hijau/20' : 'bg-pink/15'
-            }`}
-          >
-            <p className="text-base font-semibold">
-              {result.evaluation.isSuitable ? '✓ ' : '! '}
-              {result.evaluation.title}
+            }`}>
+            <div className="flex items-center justify-between gap-3 mb-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-teks shrink-0 whitespace-nowrap">
+                {result.evaluation.isSuitable ? '✓' : '!'} {result.evaluation.title}
+              </span>
+              {result.grams ? (
+                <span className="text-xs text-teks-redup shrink-0 whitespace-nowrap">
+                  ~{result.grams} gr
+                </span>
+              ) : null}
+            </div>
+            <p className="text-base font-semibold leading-snug">
+              {result.foodName}
             </p>
-            <p className="text-[13px] text-teks-redup">{result.evaluation.description}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-teks-redup">
+              {result.evaluation.description}
+            </p>
           </div>
 
           <Card judul="Saran Tambahan" className="!bg-pink/15">
