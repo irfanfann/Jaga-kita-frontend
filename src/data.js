@@ -5,10 +5,8 @@ export const fitur = [
   { nama: 'Edukasi Kesehatan', ikon: '📚', warna: 'bg-hijau', ke: '/edukasi' },
   { nama: 'Riwayat Kesehatan', ikon: '📈', warna: 'bg-biru', ke: '/riwayat' },
   { nama: 'Pindah Data', ikon: '🏠', warna: 'bg-pink', ke: '/pindah' },
-  { nama: 'Air Minum', ikon: '💧', warna: 'bg-biru', ke: '/air-minum' },
   { nama: 'Pengingat Minum', ikon: '⏰', warna: 'bg-hijau', ke: '/pengingat-minum' },
-  { nama: 'Tabungan Keluarga', ikon: '💰', warna: 'bg-hijau', ke: '/tabungan' },
-  { nama: 'Catat Keuangan', ikon: '🧾', warna: 'bg-pink', ke: '/catat-keuangan' },
+  { nama: 'Tabungan & Keuangan', ikon: '💰', warna: 'bg-hijau', ke: '/tabungan' },
 ]
 
 export const anggota = [

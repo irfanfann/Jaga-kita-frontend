@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import { PilihanAkun, PratinjauLogin } from './pages/PilihanAkun.jsx'
 import Beranda from './pages/Beranda.jsx'
@@ -11,8 +11,8 @@ import { HasilScan, Scan } from './pages/Scan.jsx'
 import Pindah from './pages/Pindah.jsx'
 import Edukasi from './pages/Edukasi.jsx'
 import Riwayat from './pages/Riwayat.jsx'
-import { AirMinum, PengingatMinum } from './pages/Air.jsx'
-import { CatatKeuangan, Tabungan } from './pages/Keuangan.jsx'
+import { PengingatMinum } from './pages/Air.jsx'
+import { Tabungan } from './pages/Keuangan.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 
 // Daftar layar. Tambahkan <Route> baru di sini setiap selesai membuat satu halaman.
@@ -39,10 +39,10 @@ export default function App() {
         <Route path="edukasi" element={<Edukasi />} />
         <Route path="riwayat" element={<Riwayat />} />
         <Route path="riwayat/catatan" element={<SemuaCatatan />} />
-        <Route path="air-minum" element={<AirMinum />} />
+        <Route path="air-minum" element={<Navigate to="/pengingat-minum" replace />} />
         <Route path="pengingat-minum" element={<PengingatMinum />} />
         <Route path="tabungan" element={<Tabungan />} />
-        <Route path="catat-keuangan" element={<CatatKeuangan />} />
+        <Route path="catat-keuangan" element={<Navigate to="/tabungan" replace />} />
         <Route path="notifikasi" element={<Notifikasi />} />
         <Route path="profil" element={<Profil />} />
         <Route path="profil/edit" element={<EditProfil />} />
