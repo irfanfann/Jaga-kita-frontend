@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../assets/jaga-kita.svg'
 import anakPerempuan from '../assets/anak-perempuan.svg'
 import anakLakiLaki from '../assets/anak-laki-laki.svg'
@@ -35,9 +35,13 @@ export default function AuthLayout({ judul, sub, kembali = true, tampilan = 'wel
       <main className="auth-main">
         {kembali && <button type="button" className="auth-back" onClick={() => navigate(-1)}>← Kembali</button>}
         <div className="auth-content">
+          {halaman === 'verifikasi' && <Link className="auth-return-link" to="/masuk">← Kembali</Link>}
           {!kesehatan && judul && <h1 className="auth-title">{judul}</h1>}
           {!kesehatan && sub && <p className="auth-sub">{sub}</p>}
           {children}
+          {halaman === 'verifikasi' && <nav className="account-options" aria-label="Pilihan akun">
+            <Link to="/login">Masuk ke akun</Link>
+          </nav>}
         </div>
       </main>
     </div>

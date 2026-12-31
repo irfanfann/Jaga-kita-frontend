@@ -232,93 +232,14 @@ export function JumlahAnggota() {
   )
 }
 
-export function PilihAnggota() {
-  const navigate = useNavigate()
-  const [daftar, setDaftar] = useState([{ nama: 'Ayah', umur: '40 Tahun' }, { nama: 'Ibu', umur: '38 Tahun' }, { nama: 'Anak', umur: '8 Tahun' }])
-  const [buka, setBuka] = useState(false)
-  const [nama, setNama] = useState('')
-  const [hubungan, setHubungan] = useState('Anak')
-  const [berat, setBerat] = useState('')
-  const [tinggi, setTinggi] = useState('')
-  const [golongan, setGolongan] = useState('')
-  if (buka) return (
-    <AuthLayout tampilan="tambah" judul="Tambah Anggota">
-      <form className="auth-form" onSubmit={e => {
-        e.preventDefault()
-        setDaftar(old => [...old, { nama, umur: hubungan }])
-        setNama(''); setHubungan('Anak'); setBerat(''); setTinggi(''); setGolongan(''); setBuka(false)
-      }}>
-        <div className="auth-group"><strong>Data Anggota</strong>
-          <Input label="Nama lengkap" value={nama} onChange={e => setNama(e.target.value)} required/>
-          <label className="auth-field">Hubungan<select value={hubungan} onChange={e => setHubungan(e.target.value)}>{['Anak','Ayah','Ibu','Lainnya'].map(v => <option key={v}>{v}</option>)}</select></label>
-          <Input label="Tanggal lahir" type="date"/>
-          <label className="auth-field">Jenis kelamin<select defaultValue=""><option value="">Pilih</option><option>Perempuan</option><option>Laki-laki</option></select></label>
-        </div>
-        <div className="auth-group"><strong>Data Kesehatan</strong>
-          <Input label="Berat badan (kg)" type="number" min="0" step="any" value={berat} onChange={e => setBerat(e.target.value)}/>
-          <Input label="Tinggi badan (cm)" type="number" min="0" step="any" value={tinggi} onChange={e => setTinggi(e.target.value)}/>
-          <label className="auth-field">Golongan darah<select value={golongan} onChange={e => setGolongan(e.target.value)}><option value="">Pilih</option>{['A','B','AB','O'].map(v => <option key={v}>{v}</option>)}</select></label>
-        </div>
-        <Primary type="submit">Simpan Anggota</Primary>
-        <button type="button" onClick={() => setBuka(false)}>Kembali ke daftar</button>
-      </form>
-    </AuthLayout>
-  )
-  return (
-    <AuthLayout judul="Tambahkan anggota keluarga" sub="Pilih anggota keluarga yang ingin dipantau kesehatannya." kembali={false}>
-      {daftar.map((a, i) => <div className="auth-member" key={i}>
-        <span className="auth-member-avatar" aria-hidden="true">{a.nama === 'Ayah' ? '👨' : a.nama === 'Ibu' ? '👩' : '🧒'}</span>
-        <div className="flex-1"><strong>{a.nama}</strong><br/><small>{a.umur}</small></div><span aria-hidden="true">›</span>
-      </div>)}
-      <button type="button" className="auth-member-add" onClick={() => setBuka(true)}>+ Tambahkan</button>
-      <Primary type="button" onClick={() => navigate('/data-anak')}>Lanjut</Primary>
-    </AuthLayout>
-  )
-}
-
-export function DataAnak() {
-  const navigate = useNavigate()
-  const [kelamin, setKelamin] = useState('Perempuan')
-  return (
-    <AuthLayout tampilan="anak" kelamin={kelamin} judul="Data Kesehatan Anak" sub="Lengkapi informasi pertumbuhan anak yuk!">
-      <form className="auth-form" onSubmit={e => { e.preventDefault(); navigate('/data-ibu-hamil') }}>
-        <Input label="Tanggal Lahir" type="date"/>
-        <div className="auth-mobile-gender">
-          <span>Jenis Kelamin</span>
-          <div>{['Perempuan', 'Laki-laki'].map(v => <button key={v} type="button" aria-pressed={kelamin === v} onClick={() => setKelamin(v)}>{v}</button>)}</div>
-        </div>
-        <Input label="Tinggi Badan (cm)" type="number" min="0" step="any" placeholder="0"/>
-        <Input label="Berat Badan (kg)" type="number" min="0" step="any" placeholder="0"/>
-        <Input label="Tanggal Pemeriksaan" type="date"/>
-        <Primary hijau type="submit">Lanjut</Primary>
-      </form>
-    </AuthLayout>
-  )
-}
-
-export function DataIbuHamil() {
-  const navigate = useNavigate()
-  return (
-    <AuthLayout tampilan="ibu" judul="Data Kesehatan Ibu Hamil" sub="Lengkapi informasi kehamilan untuk pemantauan">
-      <form className="auth-form" onSubmit={e => { e.preventDefault(); navigate('/selesai') }}>
-        <Input label="Nama Ibu" placeholder="Nama lengkap" required/>
-        <Input label="Tanggal Lahir" type="date"/>
-        <Input label="Usia Kehamilan" type="number" min="0" placeholder="Minggu"/>
-        <Input label="Tinggi Badan (cm)" type="number" min="0" step="any" placeholder="0"/>
-        <Input label="Berat Badan (kg)" type="number" min="0" step="any" placeholder="0"/>
-        <Input label="Tanggal Pemeriksaan" type="date"/>
-        <Primary hijau type="submit">Lanjut</Primary>
-      </form>
-    </AuthLayout>
-  )
-}
+export { PilihAnggota, DataAnak, DataIbuHamil } from './FamilyOnboarding.jsx'
 
 export function Selesai() {
   return (
     <AuthLayout tampilan="selesai" kembali={false}>
       <h1>Selamat!</h1>
       <p className="auth-sub">Data keluarga sudah berhasil disimpan. Yuk mulai pantau kesehatan keluarga kamu.</p>
-      <Link className="auth-primary" to="/">Lanjut ke Beranda</Link>
+      <Link className="auth-primary" to="/beranda">Lanjut ke Beranda</Link>
     </AuthLayout>
   )
 }

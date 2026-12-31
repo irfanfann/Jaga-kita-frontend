@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { anggota, jadwal } from '../data.js'
+import { useKeluarga } from '../lib/keluargaStore.js'
 import './Beranda.css'
 
 const ikon = {
@@ -64,7 +64,16 @@ function PlateArt() {
   )
 }
 
+function tampilanAnggota(a) {
+  if (a.peran === 'Anak') return { ikon: a.sex === 'girls' ? '👧' : a.sex === 'boys' ? '👦' : '🧒', warna: 'leaf' }
+  if (a.peran === 'Ayah') return { ikon: '👨', warna: 'blue' }
+  if (a.peran === 'Ibu' || a.peran === 'Ibu hamil') return { ikon: '👩', warna: 'rose' }
+  return { ikon: '👤', warna: 'peach' }
+}
+
 export default function Beranda() {
+  const anggota = useKeluarga()
+  const ibu = anggota.find(a => a.peran === 'Ibu hamil') || anggota.find(a => a.peran === 'Ibu')
   return (
     <div className="dash">
       <header className="dash-header">
@@ -73,7 +82,7 @@ export default function Beranda() {
       </header>
       <section className="dash-hero">
         <div className="dash-hero-copy">
-          <h2>Halo, Bunda!</h2>
+          <h2>Halo, {ibu?.nama || 'keluarga'}!</h2>
           <p>Yuk, pantau kesehatan keluarga dan catat kebiasaan sehat setiap hari.</p>
           <Link to="/scan" className="dash-cta"><Icon name="scan" size={19}/> Scan piring <Icon name="arrow" size={17}/></Link>
         </div>
@@ -94,12 +103,21 @@ export default function Beranda() {
         <section className="dash-panel">
           <div className="dash-panel-head"><span className="dash-icon leaf"><Icon name="people"/></span><h2>Anggota keluarga</h2></div>
           <div className="dash-people">
-            {anggota.map(a => <Link to={`/anggota/${a.id}`} key={a.id}><span className={`dash-avatar ${a.id === 'bunda' ? 'rose' : a.id === 'akila' ? 'leaf' : 'blue'}`}>{a.ikon}</span><span>{a.nama}</span></Link>)}
+            {anggota.map(a => {
+              const { ikon, warna } = tampilanAnggota(a)
+              return <Link to={`/anggota/${a.id}`} key={a.id}><span className={`dash-avatar ${warna}`} aria-hidden="true">{ikon}</span><span>{a.nama}</span><small>{a.peran}</small></Link>
+            })}
+            {!anggota.length && <p>Belum ada anggota keluarga yang dicatat.</p>}
+            <Link to="/anggota/tambah"><span className="dash-avatar blue" aria-hidden="true">+</span><span>Tambah anggota</span></Link>
           </div>
         </section>
         <section className="dash-panel">
-          <div className="dash-panel-head"><span className="dash-icon peach"><Icon name="calendar"/></span><h2>Jadwal keluarga</h2></div>
-          {jadwal.map(j => <div className="dash-event" key={j.judul}><span/><div><strong>{j.judul}</strong><small>{j.ket}</small></div></div>)}
+          <div className="dash-panel-head"><span className="dash-icon peach"><Icon name="calendar"/></span><h2>Pengukuran terakhir</h2></div>
+          {!anggota.length && <p>Belum ada pengukuran keluarga.</p>}
+          {anggota.map(a => {
+            const u = [...(a.ukuran || [])].sort((x, y) => y.tanggal.localeCompare(x.tanggal))[0]
+            return u && <Link to={`/anggota/${a.id}`} className="dash-event" key={a.id}><span/><div><strong>{a.nama} · {a.peran}</strong><small>Berat {u.berat} kg · Tinggi {u.tinggi} cm</small><small>Terakhir diperiksa {u.tanggal}</small></div></Link>
+          })}
         </section>
       </div>
     </div>
