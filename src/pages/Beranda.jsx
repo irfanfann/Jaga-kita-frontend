@@ -25,10 +25,8 @@ const fitur = [
   ['Scan Piring', 'Kenali isi makanan', 'scan', '/scan', 'rose'],
   ['Edukasi', 'Baca tips kesehatan', 'book', '/edukasi', 'leaf'],
   ['Riwayat', 'Lihat catatan keluarga', 'chart', '/riwayat', 'blue'],
-  ['Air Minum', 'Pantau asupan air', 'water', '/air-minum', 'blue'],
-  ['Pengingat Minum', 'Atur jadwal minum', 'clock', '/pengingat-minum', 'leaf'],
-  ['Tabungan', 'Kelola tabungan', 'save', '/tabungan', 'peach'],
-  ['Keuangan', 'Catat pengeluaran', 'wallet', '/catat-keuangan', 'rose'],
+  ['Pengingat Minum', 'Catat air dan atur jadwal', 'water', '/pengingat-minum', 'blue'],
+  ['Tabungan & Keuangan', 'Catat pemasukan dan pengeluaran', 'save', '/tabungan', 'peach'],
   ['Pindah Data', 'Kelola perpindahan', 'home', '/pindah', 'peach'],
 ]
 

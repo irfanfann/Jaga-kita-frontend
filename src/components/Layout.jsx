@@ -55,8 +55,8 @@ const menuDesktop = [
   { ke: '/scan', label: 'Scan Piring', ikon: 'scan' },
   { ke: '/edukasi', label: 'Edukasi', ikon: 'edukasi' },
   { ke: '/riwayat', label: 'Riwayat', ikon: 'riwayat' },
-  { ke: '/air-minum', label: 'Air Minum', ikon: 'air' },
-  { ke: '/tabungan', label: 'Tabungan', ikon: 'tabungan' },
+  { ke: '/pengingat-minum', label: 'Pengingat Minum', ikon: 'air' },
+  { ke: '/tabungan', label: 'Tabungan & Keuangan', ikon: 'tabungan' },
   { ke: '/profil', label: 'Profil', ikon: 'profil' },
 ]
 
