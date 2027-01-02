@@ -1,6 +1,7 @@
 // Data contoh. Ganti dengan data dari backend kalau API-nya sudah siap.
 
 export const fitur = [
+  { nama: 'Menu Makan', ikon: '🍽️', warna: 'bg-pink', ke: '/menu-makan' },
   { nama: 'Scan Piring', ikon: '📷', warna: 'bg-pink', ke: '/scan' },
   { nama: 'Edukasi Kesehatan', ikon: '📚', warna: 'bg-hijau', ke: '/edukasi' },
   { nama: 'Riwayat Kesehatan', ikon: '📈', warna: 'bg-biru', ke: '/riwayat' },

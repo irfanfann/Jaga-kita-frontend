@@ -3,6 +3,7 @@ import { useKeluarga } from '../lib/keluargaStore.js'
 import './Beranda.css'
 
 const ikon = {
+  meal: <><path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18M17 3c-3 3-3 7-3 10h3v8M17 3v10"/></>,
   scan: <><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="14" r="3.5"/></>,
   book: <><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v14"/></>,
   chart: <><path d="M4 4v16h16M7 15l4-5 3 3 6-7"/></>,
@@ -23,6 +24,7 @@ function Icon({ name, size = 22 }) {
 
 const fitur = [
   ['Scan Piring', 'Kenali isi makanan', 'scan', '/scan', 'rose'],
+  ['Menu Makan', 'Rencanakan menu harian', 'meal', '/menu-makan', 'peach'],
   ['Edukasi', 'Baca tips kesehatan', 'book', '/edukasi', 'leaf'],
   ['Riwayat', 'Lihat catatan keluarga', 'chart', '/riwayat', 'blue'],
   ['Pengingat Minum', 'Catat air dan atur jadwal', 'water', '/pengingat-minum', 'blue'],

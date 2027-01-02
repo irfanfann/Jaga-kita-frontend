@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import { PilihanAkun, PratinjauLogin } from './pages/PilihanAkun.jsx'
 import Beranda from './pages/Beranda.jsx'
+import MenuMakan from './pages/MenuMakan.jsx'
 import Profil from './pages/Profil.jsx'
 import EditProfil from './pages/EditProfil.jsx'
 import { DetailAnggota, TambahAnggota } from './pages/Anggota.jsx'
@@ -34,6 +35,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="beranda" element={<Beranda />} />
         <Route path="scan" element={<Scan />} />
+        <Route path="menu-makan" element={<MenuMakan />} />
         <Route path="scan/hasil" element={<HasilScan />} />
         <Route path="pindah" element={<Pindah />} />
         <Route path="edukasi" element={<Edukasi />} />
